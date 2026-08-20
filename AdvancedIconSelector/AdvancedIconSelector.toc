@@ -1,0 +1,39 @@
+## Title: AdvancedIconSelector
+## Notes: Adds search functionality to the icon selector dialogs
+## Version: 1.0.4-wotlk
+## Author: Darthyl | WotLK backport by Kappa
+## Interface: 30300
+## OptionalDeps: Ace3, LibAdvancedIconSelector-1.0
+
+## X-License: MIT
+
+### Embedded libraries
+Libs\LibStub\LibStub.lua
+Libs\AceLocale-3.0\AceLocale-3.0.xml
+Libs\AceAddon-3.0\AceAddon-3.0.xml
+Libs\AceConsole-3.0\AceConsole-3.0.xml
+Libs\LibAdvancedIconSelector-1.0\LibAdvancedIconSelector-1.0.xml
+
+# If AddonLoader is installed, make sure the addon isn't loaded until one of the relevant panes is opened, or a chat command is entered.
+## LoadManagers: AddonLoader
+## X-LoadOn-Hooks: MacroFrame_LoadUI, GearManagerDialog_OnShow, GuildBankFrame_LoadUI
+## X-LoadOn-MacroFrame_LoadUI: LoadAddOn("AdvancedIconSelector"); AdvancedIconSelector.MacroPopup:ReplaceMacroPopup()
+## X-LoadOn-GearManagerDialog_OnShow: LoadAddOn("AdvancedIconSelector"); AdvancedIconSelector.EquipmentSetPopup:ReplaceEquipmentSetPopup()
+## X-LoadOn-GuildBankFrame_LoadUI: LoadAddOn("AdvancedIconSelector"); AdvancedIconSelector.GuildBankPopup:ReplaceGuildBankPopup()
+## X-LoadOn-Slash: /icons, /ais
+
+# Certain addons such as ArkInventory never load the guild bank UI.  Therefore, we must install special hooks.
+## X-LoadOn-Execute: local function f() if ArkInventory and ArkInventory.LISTEN_VAULT_ENTER then LoadAddOn("AdvancedIconSelector"); hooksecurefunc(ArkInventory, "LISTEN_VAULT_ENTER", AdvancedIconSelector_ReplaceGuildBankPopup) end end; f(); AIS_EventFrame = CreateFrame("Frame"); AIS_EventFrame:RegisterEvent("ADDON_LOADED"); AIS_EventFrame:SetScript("OnEvent", function(self,e,a) if a == "ArkInventory" then f() end end)
+
+### Localization
+Locales\enUS.lua
+Locales\ruRU.lua
+Locales\ukUA.lua
+
+### Main file
+AdvancedIconSelector.lua
+
+### Add-on code
+EquipmentSetPopup.lua
+MacroPopup.lua
+GuildBankPopup.lua

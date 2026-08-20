@@ -1,0 +1,11 @@
+# Deny everything, then allow only the files that belong in the addon release.
+*
+
+!.gitignore
+!README.md
+
+!AdvancedIconSelector/
+!AdvancedIconSelector/**
+
+!AdvancedIconSelector-KeywordData/
+!AdvancedIconSelector-KeywordData/**
