@@ -10,15 +10,6 @@ if not LibStub then error(ADDON_NAME .. " requires LibStub to operate") end
 local lib = LibStub:NewLibrary(MAJOR_VERSION, MINOR_VERSION)
 if not lib then return end
 
-local DEBUG = false
-function lib:Debug(...)
-	if DEBUG then
-		print("|cff00ff00[AIS-KWD] [Debug]|r", ...)
-	end
-end
-
-lib:Debug("Keyword data loaded!")
-
 function lib:GetRevision()
 
 	return tostring(MINOR_VERSION)

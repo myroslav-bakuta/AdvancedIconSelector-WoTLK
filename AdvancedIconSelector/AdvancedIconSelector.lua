@@ -8,15 +8,6 @@ lib:Embed(AdvancedIconSelector)
 local L = LibStub("AceLocale-3.0"):GetLocale("AdvancedIconSelector", true)
 local AIS = AdvancedIconSelector
 
-local DEBUG = false
-function AIS:Debug(...)
-	if DEBUG then
-		print("|cff00ff00[AIS] [Debug]|r", ...)
-	end
-end
-
-AIS:Debug("Addon loaded.")
-
 function AIS:OnInitialize()
 
 	AIS:RegisterChatCommand("ais", "OnSlashCommand")

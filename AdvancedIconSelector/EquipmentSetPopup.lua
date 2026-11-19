@@ -13,8 +13,6 @@ function EquipmentSetPopup:ReplaceEquipmentSetPopup()
 	if not replaced then
 		replaced = true
 
-		AIS:Debug("Replaced equipment set popup.")
-
 		local customFrame = CreateFrame("Frame", nil, nil)
 		customFrame:SetHeight(60)
 

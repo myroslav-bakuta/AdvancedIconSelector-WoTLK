@@ -14,8 +14,6 @@ function GuildBankPopup:ReplaceGuildBankPopup()
 	if not replaced then
 		replaced = true
 
-		AIS:Debug("Replaced guild bank popup.")
-
 		local customFrame = CreateFrame("Frame", nil, nil)
 		customFrame:SetHeight(60)
 
@@ -118,8 +116,5 @@ function GuildBankPopup.PositionAboveFrame(frame, distance)
 	while popup:GetFrameLevel() < frame:GetFrameLevel() + distance and attempts < 25 do
 		popup:SetFrameLevel(frame:GetFrameLevel() + distance)
 		attempts = attempts + 1
-	end
-	if attempts == 25 then
-		AIS:Debug("WARNING: Failed to position above frame level", frame:GetFrameLevel() + distance)
 	end
 end

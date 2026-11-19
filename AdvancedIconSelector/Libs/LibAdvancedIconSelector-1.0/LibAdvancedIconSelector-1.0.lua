@@ -1,9 +1,6 @@
 -- AdvancedIconSelector - Copyright (c) 2011-2012 David Forrester (Darthyl). MIT License.
 -- WotLK 3.3.5 backport by Kappa.
 
-local DEBUG = false
-if DEBUG and LibDebug then LibDebug() end
-
 local MAJOR_VERSION = "LibAdvancedIconSelector-1.0"
 local MINOR_VERSION = 10
 
@@ -92,19 +89,6 @@ local IconSelectorWindow = ObjBase:Derive()
 local IconSelectorFrame = ObjBase:Derive()
 local Helpers = ObjBase:Derive()
 
-function lib:Debug(...)
-	if DEBUG then
-		local prefix = "|cff00ff00[LAIS] [Debug]|r"
-		if LibDebug then
-			getmetatable(_G).__index.print(prefix, ...)
-		else
-			print(prefix, ...)
-		end
-	end
-end
-
-lib:Debug("Addon loaded.")
-
 function lib:Embed(addon)
 	addon.CreateIconSelectorWindow = lib.CreateIconSelectorWindow
 	addon.CreateIconSelectorFrame = lib.CreateIconSelectorFrame
@@ -162,21 +146,14 @@ function lib:LoadKeywords(addonName)
 	keywordLibrary = LibStub("LibAdvancedIconSelector-KeywordData-1.0", true)
 	local currentRevision = keywordLibrary and tonumber(keywordLibrary:GetRevision())
 
-	local source = nil
 	if addonRevision and (not currentRevision or addonRevision > currentRevision) and (not defaultRevision or addonRevision >= defaultRevision) then
 		LoadAddOn(addonName)
-		source = addonName
 
 	elseif defaultRevision and (not currentRevision or defaultRevision > currentRevision) then
 		LoadAddOn("AdvancedIconSelector-KeywordData")
-		source = "AdvancedIconSelector-KeywordData"
 	end
 
 	keywordLibrary = LibStub("LibAdvancedIconSelector-KeywordData-1.0", true)
-
-	if source then
-		lib:Debug("Loaded keyword library revision:", keywordLibrary and keywordLibrary:GetRevision(), "source:", source)
-	end
 end
 
 function lib:LookupKeywords(texture)
@@ -472,7 +449,6 @@ end
 
 function IconSelectorFrame.private_OnSearchComplete(search)
 	local self = search.owner
-	lib:Debug("Found " .. #self.searchResults .. " results")
 	self.initialSelection = nil
 end
 
@@ -501,7 +477,6 @@ function IconSelectorFrame.private_OnIconScanned(search, texture, globalID, loca
 
 		if texture and strupper(texture) == strupper(self.initialSelection) then
 
-			lib:Debug("Found selected texture at global index", globalID)
 			self:SetSelectedIcon(globalID)
 
 			assert(self.initialSelection == nil)

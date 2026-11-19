@@ -13,8 +13,6 @@ function MacroPopup:ReplaceMacroPopup()
 	if not replaced then
 		replaced = true
 
-		AIS:Debug("Replaced macro popup.")
-
 		local customFrame = CreateFrame("Frame", nil, nil)
 		customFrame:SetHeight(60)
 
