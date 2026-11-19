@@ -34,6 +34,8 @@ function GuildBankPopup:ReplaceGuildBankPopup()
 
 	popup = AIS:CreateIconSelectorWindow("GuildBankPopupFrame", nil, options)
 	_G["GuildBankPopupFrame"] = popup
+	oldPopup:Hide()
+	oldPopup:SetScript("OnShow", nil)
 
 	popup.originalWidth = popup:GetWidth()
 	popup.originalHeight = popup:GetHeight()

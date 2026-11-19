@@ -31,6 +31,8 @@ function MacroPopup:ReplaceMacroPopup()
 
 	popup = AIS:CreateIconSelectorWindow("MacroPopupFrame", nil, options)
 	_G["MacroPopupFrame"] = popup
+	oldPopup:Hide()
+	oldPopup:SetScript("OnShow", nil)
 
 	popup.nameText = customFrame:CreateFontString()
 	popup.nameText:SetFontObject("GameFontHighlightSmall")

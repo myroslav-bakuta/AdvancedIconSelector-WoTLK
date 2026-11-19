@@ -32,6 +32,8 @@ function EquipmentSetPopup:ReplaceEquipmentSetPopup()
 
 	popup = AIS:CreateIconSelectorWindow("GearManagerDialogPopup", nil, options)
 	_G["GearManagerDialogPopup"] = popup
+	oldPopup:Hide()
+	oldPopup:SetScript("OnShow", nil)
 
 	popup.nameText = customFrame:CreateFontString()
 	popup.nameText:SetFontObject("GameFontHighlightSmall")
