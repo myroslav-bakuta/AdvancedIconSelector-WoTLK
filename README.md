@@ -17,9 +17,10 @@ Cataclysm (4.3). The port to 3.3.5a was done by Kappa.
   finds the right icon even when the filename says nothing useful.
 * Search syntax: `AND`, `OR`, `NOT` (or `,` `;` `!`), and Lua patterns with a leading `=`.
 * Tooltips showing the filename, texture id and every keyword associated with an icon.
-* Resizable, movable windows that remember the size you gave them.
+* Resizable, movable windows.
+* A result counter in the search box shows how many icons match.
 * Filter checkboxes to show or hide whole icon categories.
-* Ukrainian localization.
+* Ukrainian texts, including the popup labels, ship in the `ruRU` locale because the client reports `ruRU`.
 
 ## What was changed for 3.3.5a
 
@@ -46,7 +47,12 @@ Wrath equivalents:
   list. The addon overrides them so Blizzard's dialogs read from its own frame; the originals are now kept and used
   whenever the addon's own window is not open, so other addons (AtlasLoot, for one) still see the real icon list.
 * A search tick scanned `SCAN_PER_TICK + 1` icons per pass instead of `SCAN_PER_TICK`.
-* An undefined variable in a debug warning in the guild bank positioning code.
+* The header texture size.
+* The macro, equipment set and guild bank popups are replaced reliably when the Blizzard UI loads, and the stock
+  frames are hidden. ArkInventory is hooked once.
+* Faster search: terms are parsed once, keyword lookups are skipped without a query and use a lowercase key index, and
+  the scan runs larger batches per tick.
+* Keyword data trimmed to icons that exist in 3.3.5a, with the Cataclysm mastery tags removed (revision 7).
 
 ## Installation
 
