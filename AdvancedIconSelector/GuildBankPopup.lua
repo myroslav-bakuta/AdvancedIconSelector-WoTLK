@@ -11,75 +11,77 @@ local popup
 local options
 
 function GuildBankPopup:ReplaceGuildBankPopup()
-	if not replaced then
-		replaced = true
+	if replaced then return true end
+	local oldPopup = _G["GuildBankPopupFrame"]
+	if not oldPopup then return false end
+	replaced = true
 
-		local customFrame = CreateFrame("Frame", nil, nil)
-		customFrame:SetHeight(60)
+	local customFrame = CreateFrame("Frame", nil, nil)
+	customFrame:SetHeight(60)
 
-		options = {
-			width = 338,
-			height = 385,
-			customFrame = customFrame,
-			headerText = L["Edit Bank Tab"],
-			showDynamicText = false,
-			sectionOrder = {
-				"DynamicIcon",
-				"ItemIcons",
-				"MacroIcons"
-			}
+	options = {
+		width = 338,
+		height = 385,
+		customFrame = customFrame,
+		headerText = L["Edit Bank Tab"],
+		showDynamicText = false,
+		sectionOrder = {
+			"DynamicIcon",
+			"ItemIcons",
+			"MacroIcons"
 		}
+	}
 
-		assert(_G["GuildBankPopupFrame"])
-		popup = AIS:CreateIconSelectorWindow("GuildBankPopupFrame", nil, options)
-		_G["GuildBankPopupFrame"] = popup
+	popup = AIS:CreateIconSelectorWindow("GuildBankPopupFrame", nil, options)
+	_G["GuildBankPopupFrame"] = popup
 
-		popup.originalWidth = popup:GetWidth()
-		popup.originalHeight = popup:GetHeight()
+	popup.originalWidth = popup:GetWidth()
+	popup.originalHeight = popup:GetHeight()
 
-		popup.nameText = customFrame:CreateFontString()
-		popup.nameText:SetFontObject("GameFontHighlightSmall")
-		popup.nameText:SetText(GUILDBANK_POPUP_TEXT)
-		popup.nameText:SetPoint("TOPLEFT", 0, 0)
+	popup.nameText = customFrame:CreateFontString()
+	popup.nameText:SetFontObject("GameFontHighlightSmall")
+	popup.nameText:SetText(GUILDBANK_POPUP_TEXT)
+	popup.nameText:SetPoint("TOPLEFT", 0, 0)
 
-		popup.chooseIconText = customFrame:CreateFontString()
-		popup.chooseIconText:SetFontObject("GameFontHighlightSmall")
-		popup.chooseIconText:SetText(MACRO_POPUP_CHOOSE_ICON)
-		popup.chooseIconText:SetPoint("TOPLEFT", 0, -48)
+	popup.chooseIconText = customFrame:CreateFontString()
+	popup.chooseIconText:SetFontObject("GameFontHighlightSmall")
+	popup.chooseIconText:SetText(MACRO_POPUP_CHOOSE_ICON)
+	popup.chooseIconText:SetPoint("TOPLEFT", 0, -48)
 
-		popup.editBox = CreateFrame("EditBox", "GuildBankPopupEditBox", customFrame, "InputBoxTemplate")
-		popup.editBox:SetAutoFocus(true)
-		popup.editBox:SetMaxLetters(15)
-		popup.editBox:SetFontObject("ChatFontNormal")
-		popup.editBox:SetSize(182, 20)
-		popup.editBox:SetPoint("TOPLEFT", 5, -14)
-		_G["GuildBankPopupEditBox"] = popup.editBox
+	popup.editBox = CreateFrame("EditBox", "GuildBankPopupEditBox", customFrame, "InputBoxTemplate")
+	popup.editBox:SetAutoFocus(true)
+	popup.editBox:SetMaxLetters(15)
+	popup.editBox:SetFontObject("ChatFontNormal")
+	popup.editBox:SetSize(182, 20)
+	popup.editBox:SetPoint("TOPLEFT", 5, -14)
+	_G["GuildBankPopupEditBox"] = popup.editBox
 
-		_G["GuildBankPopupFrame_Update"] = self.GuildBankPopupFrame_Update
-		popup:SetScript("OnShow", self.GuildBankPopupFrame_OnShow)
+	_G["GuildBankPopupFrame_Update"] = self.GuildBankPopupFrame_Update
+	popup:SetScript("OnShow", self.GuildBankPopupFrame_OnShow)
 
-		popup.editBox:SetScript("OnEscapePressed", GuildBankPopupFrame_CancelEdit)
+	popup.editBox:SetScript("OnEscapePressed", GuildBankPopupFrame_CancelEdit)
 
-		popup.editBox:SetScript("OnEnterPressed", function(self)
-			if popup.okButton:IsEnabled() then
-				popup.okButton:Click()
-			end
-			popup.editBox:ClearFocus()
-		end)
+	popup.editBox:SetScript("OnEnterPressed", function(self)
+		if popup.okButton:IsEnabled() then
+			popup.okButton:Click()
+		end
+		popup.editBox:ClearFocus()
+	end)
 
-		popup.iconsFrame:SetScript("BeforeShow", function(self)
+	popup.iconsFrame:SetScript("BeforeShow", function(self)
 
-			popup:SetSearchParameter(nil, true)
-		end)
+		popup:SetSearchParameter(nil, true)
+	end)
 
-		popup:SetScript("OnHide", GuildBankPopupFrame_OnHide)
-		popup:SetScript("OnOkayClicked", function(...) PlaySound("gsTitleOptionOK"); GuildBankPopupOkayButton_OnClick(...) end)
-		popup:SetScript("OnCancelClicked", function(...) PlaySound("gsTitleOptionOK"); GuildBankPopupFrame_CancelEdit(...) end)
+	popup:SetScript("OnHide", GuildBankPopupFrame_OnHide)
+	popup:SetScript("OnOkayClicked", function(...) PlaySound("gsTitleOptionOK"); GuildBankPopupOkayButton_OnClick(...) end)
+	popup:SetScript("OnCancelClicked", function(...) PlaySound("gsTitleOptionOK"); GuildBankPopupFrame_CancelEdit(...) end)
 
-		popup.iconsFrame:SetScript("OnSelectedIconChanged", function(iconsFrame)
-			popup.selectedIcon = popup.iconsFrame:GetSelectedIcon()
-		end)
-	end
+	popup.iconsFrame:SetScript("OnSelectedIconChanged", function(iconsFrame)
+		popup.selectedIcon = popup.iconsFrame:GetSelectedIcon()
+	end)
+
+	return true
 end
 
 function GuildBankPopup.GuildBankPopupFrame_OnShow(_)

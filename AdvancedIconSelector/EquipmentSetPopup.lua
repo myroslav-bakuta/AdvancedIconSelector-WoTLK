@@ -10,111 +10,112 @@ local replaced = false
 local popup
 
 function EquipmentSetPopup:ReplaceEquipmentSetPopup()
-	if not replaced then
-		replaced = true
+	if replaced then return true end
+	local oldPopup = _G["GearManagerDialogPopup"]
+	if not oldPopup then return false end
+	replaced = true
 
-		local customFrame = CreateFrame("Frame", nil, nil)
-		customFrame:SetHeight(60)
+	local customFrame = CreateFrame("Frame", nil, nil)
+	customFrame:SetHeight(60)
 
-		local options = {
-			customFrame = customFrame,
-			headerText = L["Edit Equipment Set"],
-			headerWidth = 300,
-			sectionOrder = {
-				"DynamicIcon",
-				"EquipmentIcons",
-				"ItemIcons",
-				"MacroIcons"
-			}
+	local options = {
+		customFrame = customFrame,
+		headerText = L["Edit Equipment Set"],
+		headerWidth = 300,
+		sectionOrder = {
+			"DynamicIcon",
+			"EquipmentIcons",
+			"ItemIcons",
+			"MacroIcons"
 		}
+	}
 
-		local oldPopup = _G["GearManagerDialogPopup"]
-		assert(oldPopup)
-		popup = AIS:CreateIconSelectorWindow("GearManagerDialogPopup", nil, options)
-		_G["GearManagerDialogPopup"] = popup
+	popup = AIS:CreateIconSelectorWindow("GearManagerDialogPopup", nil, options)
+	_G["GearManagerDialogPopup"] = popup
 
-		popup.nameText = customFrame:CreateFontString()
-		popup.nameText:SetFontObject("GameFontHighlightSmall")
-		popup.nameText:SetText(GEARSETS_POPUP_TEXT)
-		popup.nameText:SetPoint("TOPLEFT", 0, 0)
+	popup.nameText = customFrame:CreateFontString()
+	popup.nameText:SetFontObject("GameFontHighlightSmall")
+	popup.nameText:SetText(GEARSETS_POPUP_TEXT)
+	popup.nameText:SetPoint("TOPLEFT", 0, 0)
 
-		popup.chooseIconText = customFrame:CreateFontString()
-		popup.chooseIconText:SetFontObject("GameFontHighlightSmall")
-		popup.chooseIconText:SetText(MACRO_POPUP_CHOOSE_ICON)
-		popup.chooseIconText:SetPoint("TOPLEFT", 0, -48)
+	popup.chooseIconText = customFrame:CreateFontString()
+	popup.chooseIconText:SetFontObject("GameFontHighlightSmall")
+	popup.chooseIconText:SetText(MACRO_POPUP_CHOOSE_ICON)
+	popup.chooseIconText:SetPoint("TOPLEFT", 0, -48)
 
-		popup.editBox = CreateFrame("EditBox", nil, customFrame, "InputBoxTemplate")
-		popup.editBox:SetAutoFocus(true)
-		popup.editBox:SetMaxLetters(16)
-		popup.editBox:SetFontObject("ChatFontNormal")
-		popup.editBox:SetSize(182, 20)
-		popup.editBox:SetPoint("TOPLEFT", 5, -14)
+	popup.editBox = CreateFrame("EditBox", nil, customFrame, "InputBoxTemplate")
+	popup.editBox:SetAutoFocus(true)
+	popup.editBox:SetMaxLetters(16)
+	popup.editBox:SetFontObject("ChatFontNormal")
+	popup.editBox:SetSize(182, 20)
+	popup.editBox:SetPoint("TOPLEFT", 5, -14)
 
-		local OldGetEquipmentSetIconInfo = GetEquipmentSetIconInfo
-		EquipmentSetPopup.OldGetEquipmentSetIconInfo = OldGetEquipmentSetIconInfo
-		_G["RecalculateGearManagerDialogPopup"] = EquipmentSetPopup.RecalculateGearManagerDialogPopup
-		_G["GearManagerDialogPopup_Update"] = EquipmentSetPopup.GearManagerDialogPopup_Update
-		_G["GetEquipmentSetIconInfo"] = EquipmentSetPopup.GetEquipmentSetIconInfo
+	local OldGetEquipmentSetIconInfo = GetEquipmentSetIconInfo
+	EquipmentSetPopup.OldGetEquipmentSetIconInfo = OldGetEquipmentSetIconInfo
+	_G["RecalculateGearManagerDialogPopup"] = EquipmentSetPopup.RecalculateGearManagerDialogPopup
+	_G["GearManagerDialogPopup_Update"] = EquipmentSetPopup.GearManagerDialogPopup_Update
+	_G["GetEquipmentSetIconInfo"] = EquipmentSetPopup.GetEquipmentSetIconInfo
 
-		popup.SetSelection = oldPopup.SetSelection
+	popup.SetSelection = oldPopup.SetSelection
 
-		popup.editBox:SetScript("OnTextChanged", function(self, userInput)
-			local text = self:GetText()
-			if text ~= "" then
-				popup.name = text
-			else
-				popup.name = nil
-			end
-			EquipmentSetPopup:GearManagerDialogPopupOkay_Update()
-		end)
+	popup.editBox:SetScript("OnTextChanged", function(self, userInput)
+		local text = self:GetText()
+		if text ~= "" then
+			popup.name = text
+		else
+			popup.name = nil
+		end
+		EquipmentSetPopup:GearManagerDialogPopupOkay_Update()
+	end)
 
-		popup.editBox:SetScript("OnEscapePressed", function(self)
-			popup.cancelButton:Click()
-		end)
+	popup.editBox:SetScript("OnEscapePressed", function(self)
+		popup.cancelButton:Click()
+	end)
 
-		popup.editBox:SetScript("OnEnterPressed", function(self)
-			if popup.okButton:IsEnabled() then
-				popup.okButton:Click()
-			end
-		end)
+	popup.editBox:SetScript("OnEnterPressed", function(self)
+		if popup.okButton:IsEnabled() then
+			popup.okButton:Click()
+		end
+	end)
 
-		popup.iconsFrame:SetScript("BeforeShow", function(self)
+	popup.iconsFrame:SetScript("BeforeShow", function(self)
 
-			RefreshEquipmentSetIconInfo()
-			local equipmentTextures = { }
-			local index = 1
-			while true do
-				local texture, id = OldGetEquipmentSetIconInfo(index)
-				if not texture or not id or id >= 0 then break end
+		RefreshEquipmentSetIconInfo()
+		local equipmentTextures = { }
+		local index = 1
+		while true do
+			local texture, id = OldGetEquipmentSetIconInfo(index)
+			if not texture or not id or id >= 0 then break end
 
-				tinsert(equipmentTextures, AIS:StripIconPath(texture))
-				index = index + 1
-			end
+			tinsert(equipmentTextures, AIS:StripIconPath(texture))
+			index = index + 1
+		end
 
-			popup.iconsFrame:ReplaceSection("EquipmentIcons", { count = #equipmentTextures, GetIconInfo = function(i) return i, "Equipment", equipmentTextures[i] end })
+		popup.iconsFrame:ReplaceSection("EquipmentIcons", { count = #equipmentTextures, GetIconInfo = function(i) return i, "Equipment", equipmentTextures[i] end })
 
-			popup:SetSearchParameter(nil, true)
-		end)
+		popup:SetSearchParameter(nil, true)
+	end)
 
-		local originalWidth = popup:GetWidth()
-		popup:SetScript("OnShow", function(self)
+	local originalWidth = popup:GetWidth()
+	popup:SetScript("OnShow", function(self)
 
-			popup:SetPoint("TOPLEFT", _G["PaperDollFrame"], "TOPRIGHT", 0, 0)
-			popup:SetPoint("BOTTOM", _G["PaperDollFrame"], "BOTTOM", 0, 0)
-			popup:SetWidth(originalWidth)
+		popup:SetPoint("TOPLEFT", _G["PaperDollFrame"], "TOPRIGHT", 0, 0)
+		popup:SetPoint("BOTTOM", _G["PaperDollFrame"], "BOTTOM", 0, 0)
+		popup:SetWidth(originalWidth)
 
-			GearManagerDialogPopup_OnShow(self)
-		end)
+		GearManagerDialogPopup_OnShow(self)
+	end)
 
-		popup:SetScript("OnHide", GearManagerDialogPopup_OnHide)
-		popup:SetScript("OnOkayClicked", function(...) PlaySound("gsTitleOptionOK"); GearManagerDialogPopupOkay_OnClick(...) end)
-		popup:SetScript("OnCancelClicked", function(...) PlaySound("gsTitleOptionOK"); GearManagerDialogPopupCancel_OnClick(...) end)
+	popup:SetScript("OnHide", GearManagerDialogPopup_OnHide)
+	popup:SetScript("OnOkayClicked", function(...) PlaySound("gsTitleOptionOK"); GearManagerDialogPopupOkay_OnClick(...) end)
+	popup:SetScript("OnCancelClicked", function(...) PlaySound("gsTitleOptionOK"); GearManagerDialogPopupCancel_OnClick(...) end)
 
-		popup.iconsFrame:SetScript("OnSelectedIconChanged", function(iconsFrame)
-			popup.selectedIcon = popup.iconsFrame:GetSelectedIcon()
-			EquipmentSetPopup:GearManagerDialogPopupOkay_Update()
-		end)
-	end
+	popup.iconsFrame:SetScript("OnSelectedIconChanged", function(iconsFrame)
+		popup.selectedIcon = popup.iconsFrame:GetSelectedIcon()
+		EquipmentSetPopup:GearManagerDialogPopupOkay_Update()
+	end)
+
+	return true
 end
 
 function EquipmentSetPopup.RecalculateGearManagerDialogPopup(setName, iconTexture)
