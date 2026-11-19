@@ -90,7 +90,17 @@ function MacroPopup:ReplaceMacroPopup()
 	end)
 
 	popup:SetScript("OnHide", MacroPopupFrame_OnHide)
-	popup:SetScript("OnOkayClicked", function(...) PlaySound("gsTitleOptionOK"); MacroPopupOkayButton_OnClick(...) end)
+	popup:SetScript("OnOkayClicked", function(...)
+		PlaySound("gsTitleOptionOK")
+		local id = popup.selectedIcon
+		if id then
+			local _, _, texture = popup.iconsFrame:GetIconInfo(id)
+			local native = texture and MacroPopup.GetNativeIconIndex(texture)
+			if native then popup.selectedIcon = native end
+		end
+		MacroPopupOkayButton_OnClick(...)
+		popup.selectedIcon = id
+	end)
 	popup:SetScript("OnCancelClicked", function(...) PlaySound("gsTitleOptionOK"); MacroPopupFrame_CancelEdit(...) end)
 
 	popup.iconsFrame:SetScript("OnSelectedIconChanged", function(iconsFrame)
@@ -125,6 +135,19 @@ function MacroPopup.MacroPopupFrame_Update()
 		popup.iconsFrame:SetSelectedIcon(popup.selectedIcon)
 	else
 		popup.iconsFrame:SetSelectedIcon(nil)
+	end
+end
+
+function MacroPopup.GetNativeIconIndex(texture)
+	local key = strlower(texture)
+	local numMacro = GetNumMacroIcons()
+	for i = 1, numMacro do
+		local name = AIS:StripIconPath(MacroPopup.OldGetMacroIconInfo(i))
+		if name and strlower(name) == key then return i end
+	end
+	for i = 1, GetNumMacroItemIcons() do
+		local name = AIS:StripIconPath(GetMacroItemIconInfo(i))
+		if name and strlower(name) == key then return numMacro + i end
 	end
 end
 
