@@ -28,7 +28,6 @@ Libs\LibAdvancedIconSelector-1.0\LibAdvancedIconSelector-1.0.xml
 ### Localization
 Locales\enUS.lua
 Locales\ruRU.lua
-Locales\ukUA.lua
 
 ### Main file
 AdvancedIconSelector.lua

@@ -5,6 +5,5 @@
 	<Include file="Libs\AceTimer-3.0\AceTimer-3.0.xml"/>
 	<Script file="Locales\enUS.lua"/>
 	<Script file="Locales\ruRU.lua"/>
-	<Script file="Locales\ukUA.lua"/>
 	<Script file="LibAdvancedIconSelector-1.0.lua"/>
 </Ui>
