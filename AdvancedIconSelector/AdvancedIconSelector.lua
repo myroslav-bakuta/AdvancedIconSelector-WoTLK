@@ -17,6 +17,19 @@ function AIS:OnInitialize()
 	hooksecurefunc("MacroFrame_LoadUI", function() AIS.MacroPopup:ReplaceMacroPopup() end)
 	hooksecurefunc("GuildBankFrame_LoadUI", function() AIS.GuildBankPopup:ReplaceGuildBankPopup() end)
 
+	local blizzardPopups = {
+		Blizzard_MacroUI = function() return AIS.MacroPopup:ReplaceMacroPopup() end,
+		Blizzard_GuildBankUI = function() return AIS.GuildBankPopup:ReplaceGuildBankPopup() end,
+	}
+	local blizzardFrame = CreateFrame("Frame")
+	blizzardFrame:RegisterEvent("ADDON_LOADED")
+	blizzardFrame:SetScript("OnEvent", function(self, e, a)
+		if blizzardPopups[a] then blizzardPopups[a]() end
+	end)
+	for name, replace in pairs(blizzardPopups) do
+		if IsAddOnLoaded(name) then replace() end
+	end
+
 	if not AIS_EventFrame then
 		AIS_EventFrame = CreateFrame("Frame")
 		AIS_EventFrame:RegisterEvent("ADDON_LOADED")
