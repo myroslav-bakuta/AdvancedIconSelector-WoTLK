@@ -10,7 +10,7 @@
 ### Embedded libraries
 Libs\LibStub\LibStub.lua
 
-## X-Revision: 6
+## X-Revision: 7
 ## LoadOnDemand: 1
 
 ### Main file
