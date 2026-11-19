@@ -13,7 +13,6 @@ L["Close"] = true
 L["Macro texture:"] = true
 L["Item texture:"] = true
 L["Equipped item texture:"] = true
-L["Spell texture:"] = true
 L["Default / dynamic texture:"] = true
 L["Additional keywords: "] = true
 L["Spell: "] = true

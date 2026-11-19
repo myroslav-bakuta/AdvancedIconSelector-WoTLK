@@ -540,13 +540,6 @@ function IconSelectorFrame:SetScript(scriptType, handler)
 	end
 end
 
-function IconSelectorFrame:unofficial_SelectNextIcon()
-	if self.selectedID then
-		self:SetSelectedIcon(self.search:private_Skip(self.selectedID + 1))
-		self:private_UpdateIcons()
-	end
-end
-
 function IconSelectorFrame:ReplaceSection(sectionName, section)
 	self.search:ReplaceSection(sectionName, section)
 end
@@ -618,8 +611,6 @@ function IconSelectorFrame.private_OnInternalFrameSizeChanged(internalFrame, wid
 							GameTooltip:AddDoubleLine(NORMAL_FONT_COLOR_CODE .. L["Macro texture:"] .. FONT_COLOR_CODE_CLOSE, GRAY_FONT_COLOR_CODE .. tostring(iconButton.textureID) .. FONT_COLOR_CODE_CLOSE)
 						elseif iconButton.textureKind == "Item" then
 							GameTooltip:AddDoubleLine(NORMAL_FONT_COLOR_CODE .. L["Item texture:"] .. FONT_COLOR_CODE_CLOSE, GRAY_FONT_COLOR_CODE .. tostring(iconButton.textureID) .. FONT_COLOR_CODE_CLOSE)
-						elseif iconButton.textureKind == "Spell" then
-							GameTooltip:AddDoubleLine(NORMAL_FONT_COLOR_CODE .. L["Spell texture:"] .. FONT_COLOR_CODE_CLOSE, GRAY_FONT_COLOR_CODE .. tostring(iconButton.textureID) .. FONT_COLOR_CODE_CLOSE)
 						elseif iconButton.textureKind == "Dynamic" then
 							GameTooltip:AddLine(NORMAL_FONT_COLOR_CODE .. L["Default / dynamic texture:"] .. FONT_COLOR_CODE_CLOSE)
 						end
