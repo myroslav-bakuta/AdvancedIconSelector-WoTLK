@@ -2,7 +2,7 @@
 -- WotLK 3.3.5 backport by Kappa.
 
 local MAJOR_VERSION = "LibAdvancedIconSelector-1.0"
-local MINOR_VERSION = 10
+local MINOR_VERSION = 11
 
 if not LibStub then error(MAJOR_VERSION .. " requires LibStub to operate") end
 local lib = LibStub:NewLibrary(MAJOR_VERSION, MINOR_VERSION)
