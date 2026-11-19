@@ -22,8 +22,6 @@ function MacroPopup:ReplaceMacroPopup()
 			customFrame = customFrame,
 			headerText = L["Edit Macro"],
 			showDynamicText = true,
-			-- 3.3.5 has no separate spell icon list for the macro UI (that arrived in 4.x
-			-- along with GetSpellorMacroIconInfo), so only the macro / item icons are shown.
 			sectionOrder = {
 				"DynamicIcon",
 				"MacroIcons",
@@ -53,11 +51,6 @@ function MacroPopup:ReplaceMacroPopup()
 		popup.editBox:SetPoint("TOPLEFT", 5, -14)
 		_G["MacroPopupEditBox"] = popup.editBox
 
-		-- Hook the altered functions.
-		-- 3.3.5's macro UI reads the icon under a button with GetMacroIconInfo(), so that
-		-- is what has to be redirected to our own frame (4.x used GetSpellorMacroIconInfo).
-		-- GetMacroIconInfo is a shared global that other addons also use to walk the stock
-		-- icon list, so the original is kept and used whenever our popup isn't showing.
 		MacroPopup.OldGetMacroIconInfo = GetMacroIconInfo
 		_G["MacroPopupFrame_Update"] = MacroPopup.MacroPopupFrame_Update
 		_G["GetMacroIconInfo"] = MacroPopup.GetMacroIconInfo

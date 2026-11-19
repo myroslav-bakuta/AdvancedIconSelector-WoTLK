@@ -778,21 +778,11 @@ end
 local OrigGetNumMacroIcons, OrigGetMacroIconInfo = GetNumMacroIcons, GetMacroIconInfo
 local OrigGetNumMacroItemIcons, OrigGetMacroItemIconInfo = GetNumMacroItemIcons, GetMacroItemIconInfo
 
--- Strips the "Interface\Icons\" prefix from a texture path, since the rest of the
--- library works with bare filenames (the prefix is re-added when displaying).
--- 3.3.5's icon APIs return full paths, unlike the 4.x ones they replace.
 local function StripIconPath(texture)
 	if not texture then return nil end
 	return (gsub(texture, "^[Ii][Nn][Tt][Ee][Rr][Ff][Aa][Cc][Ee]\\[Ii][Cc][Oo][Nn][Ss]\\", ""))
 end
 
--- Fills the given table with icon filenames using an index-based WoW API pair.
---
--- "seen" carries the set of filenames already collected, so a texture is only ever
--- stored once.  3.3.5's item icon list is not disjoint from the macro icon list -- the
--- same texture is reported by both -- and the sections are displayed one after another,
--- so without this the selector shows visible duplicates.  Icons repeated within a single
--- list are filtered by the same check.
 local function CollectIcons(destination, getCount, getInfo, seen)
 	if not getCount or not getInfo then return end
 
@@ -812,8 +802,6 @@ function Helpers.InitialInit()
 	if not initialized then
 		initialized = true
 
-		-- 3.3.5 has no GetMacroIcons()/GetMacroItemIcons() table-filling calls; the
-		-- icons must be enumerated one at a time instead.
 		local seen = { }
 		CollectIcons(MACRO_ICON_FILENAMES, OrigGetNumMacroIcons, OrigGetMacroIconInfo, seen)
 		CollectIcons(ITEM_ICON_FILENAMES, OrigGetNumMacroItemIcons, OrigGetMacroItemIconInfo, seen)

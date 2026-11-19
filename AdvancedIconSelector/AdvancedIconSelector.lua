@@ -22,9 +22,6 @@ function AIS:OnInitialize()
 	AIS:RegisterChatCommand("ais", "OnSlashCommand")
 	AIS:RegisterChatCommand("icons", "OnSlashCommand")
 
-	-- In case AddonLoader isn't installed, hook into certain function calls to replace the
-	-- standard Blizzard icon selector dialogs with the custom ones.
-	-- (3.3.5 has no CharacterFrame_Expand; the equipment manager opens through GearManagerDialog_OnShow)
 	hooksecurefunc("GearManagerDialog_OnShow", function() AIS.EquipmentSetPopup:ReplaceEquipmentSetPopup() end)
 	hooksecurefunc("MacroFrame_LoadUI", function() AIS.MacroPopup:ReplaceMacroPopup() end)
 	hooksecurefunc("GuildBankFrame_LoadUI", function() AIS.GuildBankPopup:ReplaceGuildBankPopup() end)

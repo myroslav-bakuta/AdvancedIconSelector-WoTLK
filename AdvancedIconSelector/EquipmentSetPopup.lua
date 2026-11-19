@@ -82,11 +82,6 @@ function EquipmentSetPopup:ReplaceEquipmentSetPopup()
 
 		popup.iconsFrame:SetScript("BeforeShow", function(self)
 
-			-- Extract the currently equipped items' icons from the Blizzard UI.  In 3.3.5
-			-- GetEquipmentSetIconInfo() returns the equipped items first, then falls through
-			-- to the macro icons, and flags an equipped item by returning a NEGATIVE second
-			-- result (the inventory slot as -slot).  That flag is what delimits the section,
-			-- so there's no need to count the trailing macro / item icons.
 			RefreshEquipmentSetIconInfo()
 			local equipmentTextures = { }
 			local index = 1
@@ -163,10 +158,6 @@ function EquipmentSetPopup:GearManagerDialogPopupOkay_Update()
 	end
 end
 
--- (altered version of PaperDollFrame.lua:GetEquipmentSetIconInfo)
--- This method gives us control of the result texture, which is why we no longer have to stay ID-sync'd with Blizzard's icon frame.
--- 3.3.5's version returns a full texture path plus an id, so both are reproduced here.
--- Anything other than our own popup gets the untouched result.
 function EquipmentSetPopup.GetEquipmentSetIconInfo(index)
 	if not popup or not popup:IsShown() then
 		return EquipmentSetPopup.OldGetEquipmentSetIconInfo(index)
