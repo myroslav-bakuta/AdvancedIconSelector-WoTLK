@@ -324,8 +324,8 @@ function IconSelectorWindow:Create(name, parent, options)
 			_G[buttonName .. "Text"]:SetText(buttonText)
 			button:SetChecked(self.iconsFrame:GetSectionVisibility(sectionName))
 			button:SetSize(24, 24)
-			button:SetScript("OnClick", function(button, mouseButton, down)
-				self.iconsFrame:SetSectionVisibility(sectionName, button:GetChecked())
+			button:SetScript("OnClick", function(checkButton, mouseButton, down)
+				self.iconsFrame:SetSectionVisibility(sectionName, checkButton:GetChecked())
 			end)
 			tinsert(self.visibilityButtons, button)
 		end
@@ -617,39 +617,38 @@ function IconSelectorFrame.private_OnInternalFrameSizeChanged(internalFrame, wid
 				button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square")
 				button:SetCheckedTexture("Interface\\Buttons\\CheckButtonHilight")
 
-				button:SetScript("OnClick", function(button, mouseButton, down)
-					if button.textureKind and button.textureID then
+				button:SetScript("OnClick", function(iconButton, mouseButton, down)
+					if iconButton.textureKind and iconButton.textureID then
 						if self.selectedButton then
 							self.selectedButton:SetChecked(false)
 						end
-						button:SetChecked(true)
-						self.selectedButton = button
-						self:SetSelectedIcon(button.globalID)
+						iconButton:SetChecked(true)
+						self.selectedButton = iconButton
+						self:SetSelectedIcon(iconButton.globalID)
 					else
-						button:SetChecked(false)
+						iconButton:SetChecked(false)
 					end
 				end)
 
-				button:SetScript("OnEnter", function(button, motion)
-					if button.texture then
-						local keywordString = lib:LookupKeywords(button.texture)
+				button:SetScript("OnEnter", function(iconButton, motion)
+					if iconButton.texture then
+						local keywordString = lib:LookupKeywords(iconButton.texture)
 						local keywords = Helpers.GetTaggedStrings(keywordString, nil)
-						local spells = Helpers.GetTaggedStrings(keywordString, "spell")
 
-						GameTooltip:SetOwner(button, "ANCHOR_TOPRIGHT")
+						GameTooltip:SetOwner(iconButton, "ANCHOR_TOPRIGHT")
 						GameTooltip:ClearLines()
-						if button.textureKind == "Equipment" then
-							GameTooltip:AddDoubleLine(NORMAL_FONT_COLOR_CODE .. L["Equipped item texture:"] .. FONT_COLOR_CODE_CLOSE, GRAY_FONT_COLOR_CODE .. tostring(button.textureID) .. FONT_COLOR_CODE_CLOSE)
-						elseif button.textureKind == "Macro" then
-							GameTooltip:AddDoubleLine(NORMAL_FONT_COLOR_CODE .. L["Macro texture:"] .. FONT_COLOR_CODE_CLOSE, GRAY_FONT_COLOR_CODE .. tostring(button.textureID) .. FONT_COLOR_CODE_CLOSE)
-						elseif button.textureKind == "Item" then
-							GameTooltip:AddDoubleLine(NORMAL_FONT_COLOR_CODE .. L["Item texture:"] .. FONT_COLOR_CODE_CLOSE, GRAY_FONT_COLOR_CODE .. tostring(button.textureID) .. FONT_COLOR_CODE_CLOSE)
-						elseif button.textureKind == "Spell" then
-							GameTooltip:AddDoubleLine(NORMAL_FONT_COLOR_CODE .. L["Spell texture:"] .. FONT_COLOR_CODE_CLOSE, GRAY_FONT_COLOR_CODE .. tostring(button.textureID) .. FONT_COLOR_CODE_CLOSE)
-						elseif button.textureKind == "Dynamic" then
+						if iconButton.textureKind == "Equipment" then
+							GameTooltip:AddDoubleLine(NORMAL_FONT_COLOR_CODE .. L["Equipped item texture:"] .. FONT_COLOR_CODE_CLOSE, GRAY_FONT_COLOR_CODE .. tostring(iconButton.textureID) .. FONT_COLOR_CODE_CLOSE)
+						elseif iconButton.textureKind == "Macro" then
+							GameTooltip:AddDoubleLine(NORMAL_FONT_COLOR_CODE .. L["Macro texture:"] .. FONT_COLOR_CODE_CLOSE, GRAY_FONT_COLOR_CODE .. tostring(iconButton.textureID) .. FONT_COLOR_CODE_CLOSE)
+						elseif iconButton.textureKind == "Item" then
+							GameTooltip:AddDoubleLine(NORMAL_FONT_COLOR_CODE .. L["Item texture:"] .. FONT_COLOR_CODE_CLOSE, GRAY_FONT_COLOR_CODE .. tostring(iconButton.textureID) .. FONT_COLOR_CODE_CLOSE)
+						elseif iconButton.textureKind == "Spell" then
+							GameTooltip:AddDoubleLine(NORMAL_FONT_COLOR_CODE .. L["Spell texture:"] .. FONT_COLOR_CODE_CLOSE, GRAY_FONT_COLOR_CODE .. tostring(iconButton.textureID) .. FONT_COLOR_CODE_CLOSE)
+						elseif iconButton.textureKind == "Dynamic" then
 							GameTooltip:AddLine(NORMAL_FONT_COLOR_CODE .. L["Default / dynamic texture:"] .. FONT_COLOR_CODE_CLOSE)
 						end
-						GameTooltip:AddLine(tostring(button.texture), 1, 1, 1)
+						GameTooltip:AddLine(tostring(iconButton.texture), 1, 1, 1)
 						Helpers.AddTaggedInformationToTooltip(keywordString, "spell", L["Spell: "], NORMAL_FONT_COLOR)
 						Helpers.AddTaggedInformationToTooltip(keywordString, "companion", L["Companion: "], NORMAL_FONT_COLOR)
 						Helpers.AddTaggedInformationToTooltip(keywordString, "mount", L["Mount: "], NORMAL_FONT_COLOR)
@@ -669,7 +668,7 @@ function IconSelectorFrame.private_OnInternalFrameSizeChanged(internalFrame, wid
 					end
 				end)
 
-				button:SetScript("OnLeave", function(button, motion)
+				button:SetScript("OnLeave", function(iconButton, motion)
 					GameTooltip:Hide()
 				end)
 			end
@@ -821,7 +820,7 @@ function Helpers.InitialInit()
 	end
 end
 
-function Helpers.ApplyDefaults(options, defaults)
+function Helpers.ApplyDefaults(options, fallback)
 	if not options then options = { } end
 
 	local result = { }
@@ -831,7 +830,7 @@ function Helpers.ApplyDefaults(options, defaults)
 			if r ~= nil then
 				return r
 			else
-				return defaults[k]
+				return fallback[k]
 			end
 		end
 	})
@@ -860,7 +859,8 @@ function Helpers.GetTaggedStrings(str, tag)
 end
 
 function Helpers.Capitalize(str)
-	local s, e, cap = 0, 0
+	local s, cap
+	local e = 0
 	repeat
 		s, e, cap = strfind(str, "([^ %-%.%(%)]+)[ %-%.%(%)]*", e + 1)
 		if e then
@@ -983,9 +983,9 @@ function SearchObject:RestartSearch()
 		local tmp = self:private_FixSearchParameter(self.searchParameter)
 		local parts = { strsplit(";", tmp) }
 		for i = 1, #parts do
-			local tmp = strtrim(parts[i])
+			local part = strtrim(parts[i])
 			parts[i] = { }
-			for v in gmatch(tmp, "[^ ,]+") do
+			for v in gmatch(part, "[^ ,]+") do
 				tinsert(parts[i], v)
 			end
 		end
@@ -1017,7 +1017,7 @@ function SearchObject:Stop()
 end
 
 function SearchObject:private_OnSearchTick()
-	for entriesScanned = 1, SCAN_PER_TICK do
+	for _ = 1, SCAN_PER_TICK do
 		self.searchIndex = self.searchIndex + 1
 		self.searchIndex = self:private_Skip(self.searchIndex)
 
@@ -1072,7 +1072,7 @@ function SearchObject:private_StrlowerPattern(str)
 	local result = ""
 
 	repeat
-		local s, e = strfind(str, "%", lastE + 2, true)
+		local _, e = strfind(str, "%", lastE + 2, true)
 		if e then
 			local nextLetter = strsub(str, e + 1, e + 1)
 			result = result .. strlower(strsub(str, lastE + 2, e - 1)) .. "%" .. nextLetter

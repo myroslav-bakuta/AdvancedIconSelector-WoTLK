@@ -98,7 +98,7 @@ function EquipmentSetPopup:ReplaceEquipmentSetPopup()
 				index = index + 1
 			end
 
-			popup.iconsFrame:ReplaceSection("EquipmentIcons", { count = #equipmentTextures, GetIconInfo = function(index) return index, "Equipment", equipmentTextures[index] end })
+			popup.iconsFrame:ReplaceSection("EquipmentIcons", { count = #equipmentTextures, GetIconInfo = function(i) return i, "Equipment", equipmentTextures[i] end })
 
 			popup:SetSearchParameter(nil, true)
 		end)
