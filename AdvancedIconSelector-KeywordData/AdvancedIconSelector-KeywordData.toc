@@ -3,15 +3,9 @@
 ## Version: 1.0.4-wotlk
 ## Author: Darthyl | WotLK backport by Kappa
 ## Interface: 30300
-## OptionalDeps: Ace3
-
 ## X-License: MIT
-
-### Embedded libraries
-Libs\LibStub\LibStub.lua
-
 ## X-Revision: 7
 ## LoadOnDemand: 1
 
-### Main file
+Libs\LibStub\LibStub.lua
 AdvancedIconSelector-KeywordData.lua
