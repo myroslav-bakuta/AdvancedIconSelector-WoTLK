@@ -406,6 +406,8 @@ function IconSelectorFrame:Create(name, parent, options)
 	self.iconsY = 1
 	self.fauxResults = 0
 	self.searchResults = { }
+	self.uniqueSeen = { }
+	self.uniqueCount = 0
 	self.icons = { }
 	self.showDynamicText = options.showDynamicText
 
@@ -460,6 +462,8 @@ end
 function IconSelectorFrame.private_OnSearchStarted(search)
 	local self = search.owner
 	wipe(self.searchResults)
+	self.uniqueSeen = { }
+	self.uniqueCount = 0
 	self.updateNeeded = true
 	self.resetScroll = true
 end
@@ -467,13 +471,17 @@ end
 function IconSelectorFrame.private_OnSearchResultAdded(search, texture, globalID, localID, kind)
 	local self = search.owner
 	tinsert(self.searchResults, globalID)
+	if kind ~= "Dynamic" and not self.uniqueSeen[texture] then
+		self.uniqueSeen[texture] = true
+		self.uniqueCount = self.uniqueCount + 1
+	end
 	self.updateNeeded = true
 end
 
 function IconSelectorFrame.private_OnSearchComplete(search)
 	local self = search.owner
 	self.initialSelection = nil
-	if self.OnSearchResultsChanged then self:OnSearchResultsChanged(#self.searchResults) end
+	if self.OnSearchResultsChanged then self:OnSearchResultsChanged(self.uniqueCount) end
 end
 
 function IconSelectorFrame.private_OnSearchTick(search)
@@ -482,7 +490,7 @@ function IconSelectorFrame.private_OnSearchTick(search)
 	if self.updateNeeded then
 		self.updateNeeded = false
 
-		if self.OnSearchResultsChanged then self:OnSearchResultsChanged(#self.searchResults) end
+		if self.OnSearchResultsChanged then self:OnSearchResultsChanged(self.uniqueCount) end
 
 		if self.resetScroll then
 			self.resetScroll = false
@@ -526,7 +534,7 @@ function IconSelectorFrame:SetSearchParameter(searchText, immediateResults)
 end
 
 function IconSelectorFrame:GetNumSearchResults()
-	return #self.searchResults
+	return self.uniqueCount
 end
 
 function IconSelectorFrame:SetSelectedIcon(index)
