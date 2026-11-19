@@ -275,10 +275,18 @@ function IconSelectorWindow:Create(name, parent, options)
 	self.searchBox = CreateFrame("EditBox", name .. "_SearchBox", self, "InputBoxTemplate")
 	self.searchBox:SetAutoFocus(false)
 	self.searchBox:SetHeight(22)
+	self.searchBox:SetTextInsets(0, 64, 0, 0)
 	self.searchBox:SetScript("OnTextChanged", function(editBox, userInput)
 		if userInput then
 			self.iconsFrame:SetSearchParameter(editBox:GetText())
 		end
+	end)
+
+	self.countText = self.searchBox:CreateFontString(nil, "OVERLAY")
+	self.countText:SetFontObject("GameFontDisableSmall")
+	self.countText:SetPoint("RIGHT", self.searchBox, "RIGHT", -6, 0)
+	self.iconsFrame:SetScript("OnSearchResultsChanged", function(iconsFrame, count)
+		self.countText:SetText(format(L["Icons: %d"], count))
 	end)
 
 	self.cancelButton = CreateFrame("Button", name .. "_Cancel", self, "UIPanelButtonTemplate")
@@ -465,6 +473,7 @@ end
 function IconSelectorFrame.private_OnSearchComplete(search)
 	local self = search.owner
 	self.initialSelection = nil
+	if self.OnSearchResultsChanged then self:OnSearchResultsChanged(#self.searchResults) end
 end
 
 function IconSelectorFrame.private_OnSearchTick(search)
@@ -472,6 +481,8 @@ function IconSelectorFrame.private_OnSearchTick(search)
 
 	if self.updateNeeded then
 		self.updateNeeded = false
+
+		if self.OnSearchResultsChanged then self:OnSearchResultsChanged(#self.searchResults) end
 
 		if self.resetScroll then
 			self.resetScroll = false
@@ -514,6 +525,10 @@ function IconSelectorFrame:SetSearchParameter(searchText, immediateResults)
 	self.search:SetSearchParameter(searchText, immediateResults)
 end
 
+function IconSelectorFrame:GetNumSearchResults()
+	return #self.searchResults
+end
+
 function IconSelectorFrame:SetSelectedIcon(index)
 	if self.selectedID ~= index then
 		self.selectedID = index
@@ -550,6 +565,8 @@ function IconSelectorFrame:SetScript(scriptType, handler)
 		self.OnButtonUpdated = handler
 	elseif scriptType == "BeforeShow" then
 		self.BeforeShow = handler
+	elseif scriptType == "OnSearchResultsChanged" then
+		self.OnSearchResultsChanged = handler
 	else
 		return self.superType.SetScript(self, scriptType, handler)
 	end

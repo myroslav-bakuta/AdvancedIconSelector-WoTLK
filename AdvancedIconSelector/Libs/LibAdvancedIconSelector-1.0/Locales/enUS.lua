@@ -6,6 +6,7 @@ if not L then return end
 
 L["FRAME_TITLE"] = "Icon Browser"
 L["Search:"] = true
+L["Icons: %d"] = true
 L["Okay"] = true
 L["Cancel"] = true
 L["Close"] = true

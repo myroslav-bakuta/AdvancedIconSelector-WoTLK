@@ -6,6 +6,7 @@ if not L then return end
 
 L["FRAME_TITLE"] = "Перегляд іконок"
 L["Search:"] = "Пошук:"
+L["Icons: %d"] = "Іконок: %d"
 L["Okay"] = "Гаразд"
 L["Cancel"] = "Скасувати"
 L["Close"] = "Закрити"
