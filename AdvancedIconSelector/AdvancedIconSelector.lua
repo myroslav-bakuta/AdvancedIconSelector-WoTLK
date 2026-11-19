@@ -24,6 +24,10 @@ function AIS:OnInitialize()
 	AIS:RegisterChatCommand("icons", "OnSlashCommand")
 
 	hooksecurefunc("GearManagerDialog_OnShow", function() AIS.EquipmentSetPopup:ReplaceEquipmentSetPopup() end)
+	local gearManager = _G["GearManagerDialog"]
+	if gearManager then
+		gearManager:HookScript("OnShow", function() AIS.EquipmentSetPopup:ReplaceEquipmentSetPopup() end)
+	end
 	hooksecurefunc("MacroFrame_LoadUI", function() AIS.MacroPopup:ReplaceMacroPopup() end)
 	hooksecurefunc("GuildBankFrame_LoadUI", function() AIS.GuildBankPopup:ReplaceGuildBankPopup() end)
 
