@@ -45,8 +45,22 @@ function AIS:OnInitialize()
 			finish()
 		end
 	end
+	local pending = {}
+	local function flush(self)
+		self:SetScript("OnUpdate", nil)
+		local names = pending
+		pending = {}
+		for name in pairs(names) do handle(name) end
+	end
 	blizzardFrame:RegisterEvent("ADDON_LOADED")
-	blizzardFrame:SetScript("OnEvent", function(self, e, a) handle(a) end)
+	blizzardFrame:SetScript("OnEvent", function(self, e, a)
+		if a == "ArkInventory" then
+			handle(a)
+		elseif handlers[a] then
+			pending[a] = true
+			self:SetScript("OnUpdate", flush)
+		end
+	end)
 	for name in pairs(handlers) do
 		if name == "ArkInventory" or IsAddOnLoaded(name) then handle(name) end
 	end
