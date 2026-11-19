@@ -23,7 +23,7 @@ Libs\LibAdvancedIconSelector-1.0\LibAdvancedIconSelector-1.0.xml
 ## X-LoadOn-Slash: /icons, /ais
 
 # Certain addons such as ArkInventory never load the guild bank UI.  Therefore, we must install special hooks.
-## X-LoadOn-Execute: local function f() if ArkInventory and ArkInventory.LISTEN_VAULT_ENTER then LoadAddOn("AdvancedIconSelector"); hooksecurefunc(ArkInventory, "LISTEN_VAULT_ENTER", AdvancedIconSelector_ReplaceGuildBankPopup) end end; f(); AIS_EventFrame = CreateFrame("Frame"); AIS_EventFrame:RegisterEvent("ADDON_LOADED"); AIS_EventFrame:SetScript("OnEvent", function(self,e,a) if a == "ArkInventory" then f() end end)
+## X-LoadOn-Execute: local function f() if ArkInventory and ArkInventory.LISTEN_VAULT_ENTER then LoadAddOn("AdvancedIconSelector"); return AdvancedIconSelector:HookArkInventory() end end; if not f() then local frame = CreateFrame("Frame"); frame:RegisterEvent("ADDON_LOADED"); frame:SetScript("OnEvent", function(self, e, a) if a == "ArkInventory" and f() then self:UnregisterEvent("ADDON_LOADED") end end) end
 
 ### Localization
 Locales\enUS.lua

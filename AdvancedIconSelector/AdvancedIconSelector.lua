@@ -8,6 +8,16 @@ lib:Embed(AdvancedIconSelector)
 local L = LibStub("AceLocale-3.0"):GetLocale("AdvancedIconSelector", true)
 local AIS = AdvancedIconSelector
 
+local arkHooked = false
+
+function AIS:HookArkInventory()
+	if arkHooked then return true end
+	if not (ArkInventory and ArkInventory.LISTEN_VAULT_ENTER) then return false end
+	hooksecurefunc(ArkInventory, "LISTEN_VAULT_ENTER", AdvancedIconSelector_ReplaceGuildBankPopup)
+	arkHooked = true
+	return true
+end
+
 function AIS:OnInitialize()
 
 	AIS:RegisterChatCommand("ais", "OnSlashCommand")
@@ -17,27 +27,28 @@ function AIS:OnInitialize()
 	hooksecurefunc("MacroFrame_LoadUI", function() AIS.MacroPopup:ReplaceMacroPopup() end)
 	hooksecurefunc("GuildBankFrame_LoadUI", function() AIS.GuildBankPopup:ReplaceGuildBankPopup() end)
 
-	local blizzardPopups = {
+	local done = {}
+	local blizzardFrame = CreateFrame("Frame")
+	local function finish()
+		if done.Blizzard_MacroUI and done.Blizzard_GuildBankUI and done.ArkInventory then
+			blizzardFrame:UnregisterEvent("ADDON_LOADED")
+		end
+	end
+	local handlers = {
 		Blizzard_MacroUI = function() return AIS.MacroPopup:ReplaceMacroPopup() end,
 		Blizzard_GuildBankUI = function() return AIS.GuildBankPopup:ReplaceGuildBankPopup() end,
+		ArkInventory = function() return AIS:HookArkInventory() end,
 	}
-	local blizzardFrame = CreateFrame("Frame")
-	blizzardFrame:RegisterEvent("ADDON_LOADED")
-	blizzardFrame:SetScript("OnEvent", function(self, e, a)
-		if blizzardPopups[a] then blizzardPopups[a]() end
-	end)
-	for name, replace in pairs(blizzardPopups) do
-		if IsAddOnLoaded(name) then replace() end
+	local function handle(name)
+		if handlers[name] and handlers[name]() then
+			done[name] = true
+			finish()
+		end
 	end
-
-	if not AIS_EventFrame then
-		AIS_EventFrame = CreateFrame("Frame")
-		AIS_EventFrame:RegisterEvent("ADDON_LOADED")
-		local function f() if ArkInventory and ArkInventory.LISTEN_VAULT_ENTER then hooksecurefunc(ArkInventory, "LISTEN_VAULT_ENTER", AdvancedIconSelector_ReplaceGuildBankPopup) end end
-		f()
-		AIS_EventFrame:SetScript("OnEvent", function(self,e,a)
-			if a == "ArkInventory" then f() end
-		end)
+	blizzardFrame:RegisterEvent("ADDON_LOADED")
+	blizzardFrame:SetScript("OnEvent", function(self, e, a) handle(a) end)
+	for name in pairs(handlers) do
+		if name == "ArkInventory" or IsAddOnLoaded(name) then handle(name) end
 	end
 end
 
