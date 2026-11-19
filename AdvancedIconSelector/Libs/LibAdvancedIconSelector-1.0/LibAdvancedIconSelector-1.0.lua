@@ -23,6 +23,7 @@ local MACRO_ICON_FILENAMES = { }
 local ITEM_ICON_FILENAMES = { }
 
 local keywordLibrary = nil
+local keywordsLoadedFor = { }
 local lowerNames = setmetatable({ }, { __index = function(t, k) local v = strlower(k) t[k] = v return v end })
 
 local PREPS = { a = true, an = true, ["and"] = true, by = true, de = true, from = true, ["in"] = true, of = true, on = true, the = true, to = true, ["vs."] = true }
@@ -132,6 +133,8 @@ function lib:GetRevision()
 end
 
 function lib:LoadKeywords(addonName)
+	local key = addonName or ""
+	if keywordsLoadedFor[key] then return end
 
 	local addonRevision = nil
 	local addonLoadable = addonName and select(5, GetAddOnInfo(addonName))
@@ -156,6 +159,7 @@ function lib:LoadKeywords(addonName)
 	end
 
 	keywordLibrary = LibStub("LibAdvancedIconSelector-KeywordData-1.0", true)
+	if keywordLibrary then keywordsLoadedFor[key] = true end
 end
 
 function lib:LookupKeywords(texture)
