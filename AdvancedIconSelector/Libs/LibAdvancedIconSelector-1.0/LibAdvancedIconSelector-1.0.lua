@@ -17,6 +17,7 @@ local ICON_PADDING = 4
 local INITIATE_SEARCH_DELAY = 0.3
 local SCAN_TICK = 0.1
 local SCAN_PER_TICK = 1000
+local sectionsGeneration = 0
 
 local initialized = false
 local MACRO_ICON_FILENAMES = { }
@@ -925,6 +926,7 @@ end
 
 function SearchObject:ReplaceSection(sectionName, section)
 	self.sections[sectionName] = section
+	sectionsGeneration = sectionsGeneration + 1
 	self:RestartSearch()
 end
 
@@ -1005,25 +1007,41 @@ function SearchObject:private_OnSearchTick()
 	if self.OnSearchTick then self:OnSearchTick() end
 end
 
+function SearchObject:private_GetBounds()
+	if self.bounds and self.boundsGeneration == sectionsGeneration then
+		return self.bounds
+	end
+
+	local bounds = { }
+	local nextFirst = 1
+	for _, sectionName in ipairs(self.sectionOrder) do
+		local section = self.sections[sectionName]
+		if section then
+			local last = nextFirst + section.count - 1
+			tinsert(bounds, { name = sectionName, section = section, first = nextFirst, last = last })
+			nextFirst = last + 1
+		end
+	end
+
+	self.bounds = bounds
+	self.boundsGeneration = sectionsGeneration
+	return bounds
+end
+
 function SearchObject:private_Skip(id)
 	if not id or id < 1 then
 		return nil
 	end
 
-	local sectionStart = 1
-	for _, sectionName in ipairs(self.sectionOrder) do
-		local section = self.sections[sectionName]
-		if section then
-			if id >= 1 and id <= section.count then
-				if self.shouldSkip[sectionName] then
-					id = section.count + 1
-				else
-					return sectionStart + (id - 1)
-				end
+	local bounds = self:private_GetBounds()
+	for i = 1, #bounds do
+		local bound = bounds[i]
+		if id <= bound.last then
+			if self.shouldSkip[bound.name] then
+				id = bound.last + 1
+			else
+				return id
 			end
-
-			id = id - section.count
-			sectionStart = sectionStart + section.count
 		end
 	end
 
@@ -1153,14 +1171,11 @@ function SearchObject:GetIconInfo(id)
 		return nil
 	end
 
-	for _, sectionName in ipairs(self.sectionOrder) do
-		local section = self.sections[sectionName]
-		if section then
-			if id >= 1 and id <= section.count then
-				return section.GetIconInfo(id)
-			else
-				id = id - section.count
-			end
+	local bounds = self:private_GetBounds()
+	for i = 1, #bounds do
+		local bound = bounds[i]
+		if id <= bound.last then
+			return bound.section.GetIconInfo(id - bound.first + 1)
 		end
 	end
 
