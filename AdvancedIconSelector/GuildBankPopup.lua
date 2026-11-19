@@ -112,9 +112,6 @@ end
 function GuildBankPopup.PositionAboveFrame(frame, distance)
 	if popup:GetFrameStrata() ~= frame:GetFrameStrata() then popup:SetFrameStrata(frame:GetFrameStrata()) end
 
-	local attempts = 0
-	while popup:GetFrameLevel() < frame:GetFrameLevel() + distance and attempts < 25 do
-		popup:SetFrameLevel(frame:GetFrameLevel() + distance)
-		attempts = attempts + 1
-	end
+	local level = frame:GetFrameLevel() + distance
+	if popup:GetFrameLevel() < level then popup:SetFrameLevel(level) end
 end
