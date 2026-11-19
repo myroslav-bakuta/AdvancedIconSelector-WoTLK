@@ -986,10 +986,14 @@ function SearchObject:private_OnSearchTick()
 		if self.OnIconScanned then self:OnIconScanned(texture, self.searchIndex, id, kind) end
 
 		if texture then
-			local lowerTexture = lowerNames[texture]
-			local keywordString = LookupLowerKeywords(lowerTexture)
-			if self:private_Matches(lowerTexture, keywordString, self.parsedParameter) then
-				if self.OnSearchResultAdded then self:OnSearchResultAdded(texture, self.searchIndex, id, kind) end
+			local parsed = self.parsedParameter
+			local matched = true
+			if parsed then
+				local lowerTexture = lowerNames[texture]
+				matched = self:private_Matches(lowerTexture, LookupLowerKeywords(lowerTexture), parsed)
+			end
+			if matched and self.OnSearchResultAdded then
+				self:OnSearchResultAdded(texture, self.searchIndex, id, kind)
 			end
 		end
 	end
