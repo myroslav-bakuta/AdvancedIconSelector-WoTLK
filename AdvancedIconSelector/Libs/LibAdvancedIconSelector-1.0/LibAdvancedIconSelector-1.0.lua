@@ -23,6 +23,7 @@ local MACRO_ICON_FILENAMES = { }
 local ITEM_ICON_FILENAMES = { }
 
 local keywordLibrary = nil
+local lowerNames = setmetatable({ }, { __index = function(t, k) local v = strlower(k) t[k] = v return v end })
 
 local PREPS = { a = true, an = true, ["and"] = true, by = true, de = true, from = true, ["in"] = true, of = true, on = true, the = true, to = true, ["vs."] = true }
 
@@ -977,8 +978,9 @@ function SearchObject:private_OnSearchTick()
 		if self.OnIconScanned then self:OnIconScanned(texture, self.searchIndex, id, kind) end
 
 		if texture then
-			local keywordString = lib:LookupKeywords(texture)
-			if self:private_Matches(texture, keywordString, self.parsedParameter) then
+			local lowerTexture = lowerNames[texture]
+			local keywordString = lib:LookupKeywords(lowerTexture)
+			if self:private_Matches(lowerTexture, keywordString, self.parsedParameter) then
 				if self.OnSearchResultAdded then self:OnSearchResultAdded(texture, self.searchIndex, id, kind) end
 			end
 		end
@@ -1092,8 +1094,6 @@ end
 
 function SearchObject:private_Matches(texture, keywords, parsed)
 	if not parsed then return true end
-	texture = strlower(texture)
-	keywords = keywords and strlower(keywords)
 	for i = 1, #parsed do
 		local group = parsed[i]
 		if not group.failed then
