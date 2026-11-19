@@ -24,7 +24,6 @@ L["Tab: "] = true
 L["Passive: "] = true
 L["Racial: "] = true
 L["Racial Passive: "] = true
-L["Mastery: "] = true
 L["Professions: "] = true
 L["Pet Command: "] = true
 L["Pet Stance: "] = true
