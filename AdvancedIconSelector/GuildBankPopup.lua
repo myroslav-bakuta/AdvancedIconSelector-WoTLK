@@ -96,7 +96,7 @@ function GuildBankPopup.GuildBankPopupFrame_Update(tab)
 	local tabName, tabTexture = GetGuildBankTabInfo(GetCurrentGuildBankTab())
 	if tabTexture then
 
-		popup.iconsFrame:SetSelectionByName(gsub(strupper(tabTexture), "INTERFACE\\ICONS\\", ""))
+		popup.iconsFrame:SetSelectionByName(AIS:StripIconPath(tabTexture))
 	else
 		popup.iconsFrame:SetSelectedIcon(nil)
 	end

@@ -116,7 +116,7 @@ function MacroPopup.MacroPopupFrame_Update()
 	end
 
 	if popup.selectedIconTexture then
-		popup.iconsFrame:SetSelectionByName(gsub(strupper(popup.selectedIconTexture), "INTERFACE\\ICONS\\", ""))
+		popup.iconsFrame:SetSelectionByName(AIS:StripIconPath(popup.selectedIconTexture))
 	elseif popup.selectedIcon then
 		popup.iconsFrame:SetSelectedIcon(popup.selectedIcon)
 	else

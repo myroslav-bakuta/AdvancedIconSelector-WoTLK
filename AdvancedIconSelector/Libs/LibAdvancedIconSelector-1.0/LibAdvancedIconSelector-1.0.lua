@@ -98,6 +98,7 @@ function lib:Embed(addon)
 	addon.GetRevision = lib.GetRevision
 	addon.LoadKeywords = lib.LoadKeywords
 	addon.LookupKeywords = lib.LookupKeywords
+	addon.StripIconPath = lib.StripIconPath
 end
 
 function lib:CreateIconSelectorWindow(name, parent, options)
@@ -744,16 +745,19 @@ end
 local OrigGetNumMacroIcons, OrigGetMacroIconInfo = GetNumMacroIcons, GetMacroIconInfo
 local OrigGetNumMacroItemIcons, OrigGetMacroItemIconInfo = GetNumMacroItemIcons, GetMacroItemIconInfo
 
-local function StripIconPath(texture)
+function lib:StripIconPath(texture)
 	if not texture then return nil end
-	return (gsub(texture, "^[Ii][Nn][Tt][Ee][Rr][Ff][Aa][Cc][Ee]\\[Ii][Cc][Oo][Nn][Ss]\\", ""))
+	if strlower(strsub(texture, 1, 16)) == "interface\\icons\\" then
+		return strsub(texture, 17)
+	end
+	return texture
 end
 
 local function CollectIcons(destination, getCount, getInfo, seen)
 	if not getCount or not getInfo then return end
 
 	for i = 1, getCount() do
-		local texture = StripIconPath(getInfo(i))
+		local texture = lib:StripIconPath(getInfo(i))
 		if texture then
 			local key = strupper(texture)
 			if not seen[key] then

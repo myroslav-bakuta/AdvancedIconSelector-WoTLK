@@ -87,7 +87,7 @@ function EquipmentSetPopup:ReplaceEquipmentSetPopup()
 				local texture, id = OldGetEquipmentSetIconInfo(index)
 				if not texture or not id or id >= 0 then break end
 
-				tinsert(equipmentTextures, (gsub(texture, "^[Ii][Nn][Tt][Ee][Rr][Ff][Aa][Cc][Ee]\\[Ii][Cc][Oo][Nn][Ss]\\", "")))
+				tinsert(equipmentTextures, AIS:StripIconPath(texture))
 				index = index + 1
 			end
 
@@ -140,7 +140,7 @@ function EquipmentSetPopup.GearManagerDialogPopup_Update()
 	RefreshEquipmentSetIconInfo();
 
 	if popup.selectedTexture then
-		popup.iconsFrame:SetSelectionByName(gsub(strupper(popup.selectedTexture), "INTERFACE\\ICONS\\", ""))
+		popup.iconsFrame:SetSelectionByName(AIS:StripIconPath(popup.selectedTexture))
 	elseif popup.selectedIcon then
 		popup.iconsFrame:SetSelectedIcon(popup.selectedIcon)
 	else
