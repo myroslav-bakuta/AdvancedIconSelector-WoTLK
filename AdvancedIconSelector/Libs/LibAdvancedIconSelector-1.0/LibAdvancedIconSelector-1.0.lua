@@ -16,7 +16,7 @@ local ICON_SPACING = 4
 local ICON_PADDING = 4
 local INITIATE_SEARCH_DELAY = 0.3
 local SCAN_TICK = 0.1
-local SCAN_PER_TICK = 1000
+local SCAN_PER_TICK = 6500
 local sectionsGeneration = 0
 
 local initialized = false
