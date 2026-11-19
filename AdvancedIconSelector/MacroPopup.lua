@@ -36,12 +36,12 @@ function MacroPopup:ReplaceMacroPopup()
 
 	popup.nameText = customFrame:CreateFontString()
 	popup.nameText:SetFontObject("GameFontHighlightSmall")
-	popup.nameText:SetText(MACRO_POPUP_TEXT)
+	popup.nameText:SetText(L["MACRO_POPUP_TEXT"])
 	popup.nameText:SetPoint("TOPLEFT", 0, 0)
 
 	popup.chooseIconText = customFrame:CreateFontString()
 	popup.chooseIconText:SetFontObject("GameFontHighlightSmall")
-	popup.chooseIconText:SetText(MACRO_POPUP_CHOOSE_ICON)
+	popup.chooseIconText:SetText(L["MACRO_POPUP_CHOOSE_ICON"])
 	popup.chooseIconText:SetPoint("TOPLEFT", 0, -48)
 
 	popup.editBox = CreateFrame("EditBox", "MacroPopupEditBox", customFrame, "InputBoxTemplate")
