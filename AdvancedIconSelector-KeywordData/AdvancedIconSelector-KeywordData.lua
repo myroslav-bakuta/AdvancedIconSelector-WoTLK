@@ -21,6 +21,10 @@ function lib:GetKeywords(texture)
 	end
 end
 
+function lib:GetKeywordsByKey(key)
+	return lib.keywords[key]
+end
+
 lib.keywords = {
 	["ability_ambush"] = "purple ambush hidden stealth hide hiding rogue leaves racial:shadowmeld(night_elf) talent:feral_instinct(druid)",
 	["ability_backstab"] = "red silver pierce puncture bloody steel metal sword blade weapon gushing gash injury talent:deep_wounds(warrior) tab:combat(rogue) spell:backstab(rogue) talent:puncturing_wounds(rogue) mastery:strikes_of_opportunity(warrior)",

@@ -162,6 +162,14 @@ function lib:LookupKeywords(texture)
 	return keywordLibrary and keywordLibrary:GetKeywords(texture)
 end
 
+local function LookupLowerKeywords(lowerTexture)
+	if not keywordLibrary then return nil end
+	if keywordLibrary.GetKeywordsByKey then
+		return keywordLibrary:GetKeywordsByKey(lowerTexture)
+	end
+	return keywordLibrary:GetKeywords(lowerTexture)
+end
+
 function IconSelectorWindow:Create(name, parent, options)
 	assert(name, "The icon selector window must have a name")
 	if not parent then parent = UIParent end
@@ -979,7 +987,7 @@ function SearchObject:private_OnSearchTick()
 
 		if texture then
 			local lowerTexture = lowerNames[texture]
-			local keywordString = lib:LookupKeywords(lowerTexture)
+			local keywordString = LookupLowerKeywords(lowerTexture)
 			if self:private_Matches(lowerTexture, keywordString, self.parsedParameter) then
 				if self.OnSearchResultAdded then self:OnSearchResultAdded(texture, self.searchIndex, id, kind) end
 			end
