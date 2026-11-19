@@ -937,20 +937,7 @@ function SearchObject:RestartSearch()
 		self.initiateSearchTimer = nil
 	end
 
-	if self.searchParameter then
-		local tmp = self:private_FixSearchParameter(self.searchParameter)
-		local parts = { strsplit(";", tmp) }
-		for i = 1, #parts do
-			local part = strtrim(parts[i])
-			parts[i] = { }
-			for v in gmatch(part, "[^ ,]+") do
-				tinsert(parts[i], v)
-			end
-		end
-		self.parsedParameter = parts
-	else
-		self.parsedParameter = nil
-	end
+	self.parsedParameter = self:private_ParseSearchParameter(self.searchParameter)
 
 	self.searchIndex = 0
 
@@ -1078,42 +1065,69 @@ function SearchObject:private_FixSearchParameter(parameter)
 	return parameter
 end
 
-function SearchObject:private_Matches(texture, keywords, parameter)
-	if not parameter then return true end
+function SearchObject:private_ParseSearchParameter(parameter)
+	if not parameter then return nil end
+	local parts = { strsplit(";", self:private_FixSearchParameter(parameter)) }
+	local parsed = { }
+	for i = 1, #parts do
+		local group = { }
+		for token in gmatch(strtrim(parts[i]), "[^ ,]+") do
+			local negate = false
+			while strsub(token, 1, 1) == "!" do
+				token = strsub(token, 2)
+				negate = not negate
+			end
+			local plain = true
+			if strsub(token, 1, 1) == "=" then
+				token = strsub(token, 2)
+				plain = false
+				if not pcall(strfind, "", token) then group.failed = true end
+			end
+			tinsert(group, { text = token, plain = plain, negate = negate })
+		end
+		parsed[i] = group
+	end
+	return parsed
+end
+
+function SearchObject:private_Matches(texture, keywords, parsed)
+	if not parsed then return true end
 	texture = strlower(texture)
 	keywords = keywords and strlower(keywords)
-	for i = 1, #parameter do
-		local p_i = parameter[i]
-		local termFailed = false
-
-		for j = 1, #p_i do
-			local s = p_i[j]
-			if #s > 0 then
-				local xor = 0
-				local plainText = true
-
-				while strsub(s, 1, 1) == "!" do
-					s = strsub(s, 2)
-					xor = bit.bxor(xor, 1)
+	for i = 1, #parsed do
+		local group = parsed[i]
+		if not group.failed then
+			local groupFailed = false
+			for j = 1, #group do
+				local term = group[j]
+				local text = term.text
+				local found
+				if term.plain then
+					found = strfind(texture, text, 1, true) or (keywords and strfind(keywords, text, 1, true))
+				else
+					local ok, r = pcall(strfind, texture, text)
+					if not ok then
+						groupFailed = true
+						break
+					end
+					if keywords and r == nil then
+						local ok2, r2 = pcall(strfind, keywords, text)
+						if not ok2 then
+							groupFailed = true
+							break
+						end
+						r = r2
+					end
+					found = r
 				end
-
-				if strsub(s, 1, 1) == "=" then
-					s = strsub(s, 2)
-					plainText = false
-				end
-
-				local ok1, result1 = pcall(strfind, texture, s, 1, plainText)
-				local result2 = false
-				if keywords then result2 = select(2, pcall(strfind, keywords, s, 1, plainText)) end
-				if not ok1 or bit.bxor((result1 or result2) and 1 or 0, xor) == 0 then
-					termFailed = true
+				if (found ~= nil) == term.negate then
+					groupFailed = true
 					break
 				end
 			end
-		end
-
-		if not termFailed then
-			return true
+			if not groupFailed then
+				return true
+			end
 		end
 	end
 end
