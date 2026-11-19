@@ -1,6 +1,6 @@
 ## Title: AdvancedIconSelector
 ## Notes: Adds search functionality to the icon selector dialogs
-## Version: 1.0.4-wotlk
+## Version: 1.0.5-wotlk
 ## Author: Darthyl | WotLK backport by Kappa
 ## Interface: 30300
 
