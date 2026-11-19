@@ -14,6 +14,7 @@ L["Macro texture:"] = true
 L["Item texture:"] = true
 L["Equipped item texture:"] = true
 L["Default / dynamic texture:"] = true
+L["(dynamic)"] = true
 L["Additional keywords: "] = true
 L["Spell: "] = true
 L["Companion: "] = true

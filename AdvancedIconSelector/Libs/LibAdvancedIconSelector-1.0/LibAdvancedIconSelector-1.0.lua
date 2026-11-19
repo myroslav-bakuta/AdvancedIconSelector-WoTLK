@@ -713,7 +713,7 @@ function IconSelectorFrame:private_UpdateIcons()
 								button.dynamicText = button:CreateFontString()
 								button.dynamicText:SetFontObject("GameFontNormalSmall")
 								button.dynamicText:SetPoint("BOTTOM", button, "BOTTOM", 0, 2)
-								button.dynamicText:SetText("(dynamic)")
+								button.dynamicText:SetText(L["(dynamic)"])
 							end
 							button.dynamicText:Show()
 						else
