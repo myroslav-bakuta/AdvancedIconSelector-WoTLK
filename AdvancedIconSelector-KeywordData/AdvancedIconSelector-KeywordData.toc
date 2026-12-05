@@ -1,11 +1,12 @@
-## Title: AdvancedIconSelector |cff68ccf0[Keyword Data]|r
-## Notes: Keyword data for the Advanced Icon Selector (not loaded until needed)
-## Version: 1.0.5-wotlk
-## Author: Darthyl | WotLK backport by Kappa
 ## Interface: 30300
+## Title: |cff7a63c4AdvancedIconSelector|r Keyword Data
+## Notes: Keyword data for the Advanced Icon Selector (not loaded until needed)
+## Notes-ruRU: Ключові слова для Advanced Icon Selector (завантажуються лише за потреби).
+## Author: Kappa (original: Darthyl)
+## Version: 1.0.5-wotlk
+## LoadOnDemand: 1
 ## X-License: MIT
 ## X-Revision: 7
-## LoadOnDemand: 1
 
 Libs\LibStub\LibStub.lua
 AdvancedIconSelector-KeywordData.lua

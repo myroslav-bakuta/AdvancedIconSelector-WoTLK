@@ -1,10 +1,18 @@
-## Title: AdvancedIconSelector
-## Notes: Adds search functionality to the icon selector dialogs
-## Version: 1.0.5-wotlk
-## Author: Darthyl | WotLK backport by Kappa
 ## Interface: 30300
-
+## Title: |cff7a63c4AdvancedIconSelector|r
+## Notes: Adds search functionality to the icon selector dialogs
+## Notes-ruRU: Додає пошук у вікна вибору іконки.
+## Author: Kappa (original: Darthyl)
+## Version: 1.0.5-wotlk
+## LoadManagers: AddonLoader
 ## X-License: MIT
+## X-LoadOn-Hooks: MacroFrame_LoadUI, GearManagerDialog_OnShow, GuildBankFrame_LoadUI
+## X-LoadOn-MacroFrame_LoadUI: LoadAddOn("AdvancedIconSelector"); AdvancedIconSelector.MacroPopup:ReplaceMacroPopup()
+## X-LoadOn-GearManagerDialog_OnShow: LoadAddOn("AdvancedIconSelector"); AdvancedIconSelector.EquipmentSetPopup:ReplaceEquipmentSetPopup()
+## X-LoadOn-GuildBankFrame_LoadUI: LoadAddOn("AdvancedIconSelector"); AdvancedIconSelector.GuildBankPopup:ReplaceGuildBankPopup()
+## X-LoadOn-Slash: /icons, /ais
+## X-LoadOn-Execute: local function f() if ArkInventory and ArkInventory.LISTEN_VAULT_ENTER then LoadAddOn("AdvancedIconSelector"); return AdvancedIconSelector:HookArkInventory() end end; if not f() then local frame = CreateFrame("Frame"); frame:RegisterEvent("ADDON_LOADED"); frame:SetScript("OnEvent", function(self, e, a) if a == "ArkInventory" and f() then self:UnregisterEvent("ADDON_LOADED") end end) end
+
 
 Libs\LibStub\LibStub.lua
 Libs\AceLocale-3.0\AceLocale-3.0.xml
@@ -12,13 +20,6 @@ Libs\AceAddon-3.0\AceAddon-3.0.xml
 Libs\AceConsole-3.0\AceConsole-3.0.xml
 Libs\LibAdvancedIconSelector-1.0\LibAdvancedIconSelector-1.0.xml
 
-## LoadManagers: AddonLoader
-## X-LoadOn-Hooks: MacroFrame_LoadUI, GearManagerDialog_OnShow, GuildBankFrame_LoadUI
-## X-LoadOn-MacroFrame_LoadUI: LoadAddOn("AdvancedIconSelector"); AdvancedIconSelector.MacroPopup:ReplaceMacroPopup()
-## X-LoadOn-GearManagerDialog_OnShow: LoadAddOn("AdvancedIconSelector"); AdvancedIconSelector.EquipmentSetPopup:ReplaceEquipmentSetPopup()
-## X-LoadOn-GuildBankFrame_LoadUI: LoadAddOn("AdvancedIconSelector"); AdvancedIconSelector.GuildBankPopup:ReplaceGuildBankPopup()
-## X-LoadOn-Slash: /icons, /ais
-## X-LoadOn-Execute: local function f() if ArkInventory and ArkInventory.LISTEN_VAULT_ENTER then LoadAddOn("AdvancedIconSelector"); return AdvancedIconSelector:HookArkInventory() end end; if not f() then local frame = CreateFrame("Frame"); frame:RegisterEvent("ADDON_LOADED"); frame:SetScript("OnEvent", function(self, e, a) if a == "ArkInventory" and f() then self:UnregisterEvent("ADDON_LOADED") end end) end
 
 Locales\enUS.lua
 Locales\ruRU.lua
